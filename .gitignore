@@ -22,7 +22,7 @@ Thumbs.db
 secrets.*
 credentials.*
 
-# Rust (crxhub-cli)
+# Build caches for compiled CLI projects under .develop/
 target/
 Cargo.lock
 *.rs.bk
@@ -30,6 +30,4 @@ Cargo.lock
 # Scripts output (build artifacts in develop directory)
 .develop/**/scripts/
 
-# real-browser
-*.lock
-.chrome-cdp-profile/
+
