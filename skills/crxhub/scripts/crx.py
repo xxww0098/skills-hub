@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """crx: download and version browser extensions from GitHub Releases.
 
-Single-file, standard-library-only CLI (Python 3.8+). GitHub access uses
+Single-file, standard-library-only script (Python 3.8+). GitHub access uses
 GH_TOKEN / GITHUB_TOKEN, or falls back to `gh auth token`.
 
 State lives under $CRXHUB_HOME (default ~/.crxhub):
@@ -521,14 +521,14 @@ def github_token() -> str:
                 timeout=TOKEN_TIMEOUT,
             )
         except FileNotFoundError:
-            raise CrxError("GitHub CLI (`gh`) is required. Install it from https://cli.github.com/")
+            raise CrxError("`gh` is required. Install it, then run: gh auth login")
         except subprocess.TimeoutExpired:
             raise CrxError(
-                "GitHub CLI timed out after {} seconds while reading an auth token".format(TOKEN_TIMEOUT)
+                "`gh` timed out after {} seconds while reading an auth token".format(TOKEN_TIMEOUT)
             )
         token = proc.stdout.strip()
         if proc.returncode != 0 or not token:
-            raise CrxError("GitHub CLI is not authenticated. Run: gh auth login")
+            raise CrxError("`gh` is not authenticated. Run: gh auth login")
         _token_cache = token
         return token
 
@@ -1449,7 +1449,7 @@ def cmd_uninstall(repo_input: str) -> None:
 
 
 # --------------------------------------------------------------------------
-# CLI
+# Commands
 # --------------------------------------------------------------------------
 
 def should_infer_install(arg: str) -> bool:

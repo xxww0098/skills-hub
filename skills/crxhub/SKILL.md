@@ -7,7 +7,7 @@ description: >
   GitHub-released browser extension without the Chrome Web Store.
 ---
 
-# CrxHub CLI
+# CrxHub
 
 Python 3.8+ and authenticated `gh` (or `GH_TOKEN`). One stdlib script; nothing to build.
 

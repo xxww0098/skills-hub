@@ -447,7 +447,7 @@ class EndToEnd(TempHome):
         self.gh.releases[tag] = [(name, make_zip(files), digest), ("demo-firefox.zip", b"ff", True)]
         self.gh.latest = tag
 
-    def run_cli(self, *argv):
+    def run_crx(self, *argv):
         out, err = io.StringIO(), io.StringIO()
         with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
             code = crx.main(list(argv))
@@ -456,7 +456,7 @@ class EndToEnd(TempHome):
     def test_install_update_outdate_cleanup_uninstall(self):
         stable = self.home / "extensions" / "alice" / "demo" / "current"
         self.publish("v1.0.0", "1.0.0", extra={"old.js": "x"})
-        code, out, err = self.run_cli("https://github.com/alice/demo", "-y")
+        code, out, err = self.run_crx("https://github.com/alice/demo", "-y")
         self.assertEqual(code, 0, err)
         self.assertEqual((stable / "main.js").read_text(), "1.0.0")
         entry = crx.get_repo("alice/demo")
@@ -465,37 +465,37 @@ class EndToEnd(TempHome):
         storage_hits = [a for port, _, a in self.gh.seen_auth if port == self.gh.storage_server.server_port]
         self.assertEqual(storage_hits, [None], "token must not follow the redirect to asset storage")
 
-        code, out, _ = self.run_cli("outdate")
+        code, out, _ = self.run_crx("outdate")
         self.assertIn("All installed extensions are up to date", out)
 
         self.publish("v1.1.0", "1.1.0")
-        code, out, _ = self.run_cli("outdated", "alice/demo")
+        code, out, _ = self.run_crx("outdated", "alice/demo")
         self.assertIn("v1.0.0 → v1.1.0", out)
         self.assertEqual((stable / "main.js").read_text(), "1.0.0", "outdate must not modify files")
 
-        code, out, err = self.run_cli("update")
+        code, out, err = self.run_crx("update")
         self.assertEqual(code, 0, err)
         self.assertEqual((stable / "main.js").read_text(), "1.1.0")
         self.assertFalse((stable / "old.js").exists())
         self.assertEqual(crx.get_local_versions("alice/demo"), ["v1.1.0"])
 
-        code, _, err = self.run_cli("update", "alice/demo", "1.0.0")
+        code, _, err = self.run_crx("update", "alice/demo", "1.0.0")
         self.assertEqual(code, 0, err)
         self.assertEqual(crx.get_repo("alice/demo")["active_version"], "v1.0.0")
 
-        code, out, _ = self.run_cli("info", "alice/demo")
+        code, out, _ = self.run_crx("info", "alice/demo")
         self.assertIn("Extension ID:", out)
         self.assertIn("[✓]", out)
 
         shutil.rmtree(stable)
-        code, out, _ = self.run_cli("update", "alice/demo", "v1.0.0")
+        code, out, _ = self.run_crx("update", "alice/demo", "v1.0.0")
         self.assertIn("stable path was repaired", out)
         self.assertEqual((stable / "main.js").read_text(), "1.0.0")
 
-        code, out, _ = self.run_cli("list")
+        code, out, _ = self.run_crx("list")
         self.assertIn(str(stable), out)
 
-        code, out, _ = self.run_cli("uninstall", "alice/demo")
+        code, out, _ = self.run_crx("uninstall", "alice/demo")
         self.assertEqual(code, 0)
         self.assertFalse((self.home / "extensions").exists())
         self.assertEqual(crx.read_registry()["repos"], {})
@@ -503,26 +503,26 @@ class EndToEnd(TempHome):
     def test_install_refuses_changed_extension_id_and_keeps_previous_files(self):
         stable = self.home / "extensions" / "alice" / "demo" / "current"
         self.publish("v1", "1")
-        self.assertEqual(self.run_cli("install", "alice/demo", "-y")[0], 0)
+        self.assertEqual(self.run_crx("install", "alice/demo", "-y")[0], 0)
         self.publish("v2", "2", key=base64.b64encode(b"someone-else").decode())
-        code, _, err = self.run_cli("update", "alice/demo")
+        code, _, err = self.run_crx("update", "alice/demo")
         self.assertEqual(code, 1)
         self.assertIn("Extension ID changed", err)
         self.assertEqual((stable / "main.js").read_text(), "1")
         self.assertEqual(crx.get_repo("alice/demo")["active_version"], "v1")
         self.assertEqual(sorted(p.name for p in stable.parent.iterdir()), ["current", "v1"])
-        self.assertEqual(self.run_cli("--force", "update", "alice/demo")[0], 0)
+        self.assertEqual(self.run_crx("--force", "update", "alice/demo")[0], 0)
         self.assertEqual((stable / "main.js").read_text(), "2")
 
     def test_missing_digest_and_unknown_tag(self):
         self.publish("v1", "1", digest=False)
-        code, _, err = self.run_cli("install", "alice/demo", "-y")
+        code, _, err = self.run_crx("install", "alice/demo", "-y")
         self.assertEqual(code, 1)
         self.assertIn("--allow-missing-digest", err)
         self.assertIsNone(crx.get_repo("alice/demo"))
-        self.assertEqual(self.run_cli("install", "alice/demo", "-y", "--allow-missing-digest")[0], 0)
+        self.assertEqual(self.run_crx("install", "alice/demo", "-y", "--allow-missing-digest")[0], 0)
 
-        code, _, err = self.run_cli("install", "alice/demo", "--tag", "9.9.9", "-y")
+        code, _, err = self.run_crx("install", "alice/demo", "--tag", "9.9.9", "-y")
         self.assertEqual(code, 1)
         self.assertIn("Release '9.9.9' not found", err)
 
@@ -530,7 +530,7 @@ class EndToEnd(TempHome):
         self.publish("v1", "1")
         with mock.patch.dict(os.environ, {"GH_TOKEN": "wrong"}):
             crx._token_cache = None
-            code, _, err = self.run_cli("install", "alice/demo", "-y")
+            code, _, err = self.run_crx("install", "alice/demo", "-y")
         self.assertEqual(code, 1)
         self.assertIn("gh auth login", err)
 
