@@ -4,7 +4,7 @@
 Single-file, standard-library-only CLI (Python 3.8+). GitHub access uses
 GH_TOKEN / GITHUB_TOKEN, or falls back to `gh auth token`.
 
-State lives under $CRXHUB_HOME (default ~/.crxhub-cli):
+State lives under $CRXHUB_HOME (default ~/.crxhub):
   extensions/<owner>/<repo>/<tag>/    cached release (asset + unpacked/)
   extensions/<owner>/<repo>/current/  stable folder the browser loads once
   registry.json                       installed repos, guarded by registry.lock
@@ -196,7 +196,7 @@ def crxhub_home() -> Path:
     override = os.environ.get("CRXHUB_HOME")
     if override:
         return Path(override)
-    return Path.home() / ".crxhub-cli"
+    return Path.home() / ".crxhub"
 
 
 def extensions_dir() -> Path:

@@ -54,7 +54,7 @@ class TempHome(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
         self.tmp = Path(self._tmp.name)
-        self.home = self.tmp / ".crxhub-cli"
+        self.home = self.tmp / ".crxhub"
         patcher = mock.patch.dict(os.environ, {"CRXHUB_HOME": str(self.home), "GH_TOKEN": TOKEN})
         patcher.start()
         self.addCleanup(patcher.stop)
@@ -101,7 +101,7 @@ class Paths(TempHome):
 
     def test_default_home_is_hidden_dir_in_user_home(self):
         with mock.patch.dict(os.environ, {"CRXHUB_HOME": ""}):
-            self.assertEqual(crx.crxhub_home(), Path.home() / ".crxhub-cli")
+            self.assertEqual(crx.crxhub_home(), Path.home() / ".crxhub")
 
 
 class Registry(TempHome):
